@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Trenutki za vedno</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!qr koda>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+
+<body>
+
+    <div class="background-circle circle-1"></div>
+    <div class="background-circle circle-2"></div>
+
+    <main class="app">
+        <!homescreem>
+        <section id="homeScreen" class="screen active">
+
+            <!video v ozadju, treba menjat ker je slaba kvaliteta:(>
+            <video class="home-video" autoplay muted loop playsinline>
+                <source src="{{ url_for('static', filename='happy-family.mp4') }}" type="video/mp4">)
+            </video>
+
+            <div class="home-overlay"></div>
+
+            <header class="home-header">
+                <div class="logo">
+                    <div class="logo-icon"><!neka slikica za logo!!!></div>
+                    <span>Trenutki za vedno</span>
+                </div>
+
+                <div class="header-status">
+                    <span class="status-dot"></span>
+                    pripravljeno za snemanje
+                </div>
+            </header>
+
+            <div class="home-content">
+
+                <div class="home-info">
+                    <div class="small-line"></div>
+
+                    <p class="home-category">TVOJA ZGODBA</p>
+
+                    <h1>
+                        Spomini,<br>
+                        ki ostanejo.
+                    </h1>
+
+                    <p class="home-description">
+                        Posnemi zgodbe svojih najbližjih.
+                        Pet vprašanj, pet odgovorov in en spominski video,
+                        ki ga lahko shraniš za vedno.
+                    </p>
+
+                    <div class="home-info-small">
+                        ● 5 vprašanj &nbsp;&nbsp; • &nbsp;&nbsp; največ 1:30 na odgovor
+                    </div>
+                </div>
+
+                <!tam ko so kartice>
+                <div class="people-section">
+
+                    <div class="people-heading">
+                        <div>
+                            <span>IZBERI OSEBO</span>
+                            <h2>Kdo bo pripovedoval?</h2>
+                        </div>
+
+                        <span class="swipe-hint">podrsaj →</span>
+                    </div>
+
+                    <div class="people-grid" id="peopleSlider">
+
+                        <button class="person-card card-stars" data-group="stars">
+                            <div class="card-number">01</div>
+                            <div class="person-icon">👨‍👩‍👧</div>
+                            <div class="card-content">
+                                <span>DRUŽINA</span>
+                                <h3>Starš</h3>
+                                <p>Mama ali oče</p>
+                            </div>
+                        </button>
+
+                        <button class="person-card card-sorojenec" data-group="sorojenec">
+                            <div class="card-number">02</div>
+                            <div class="person-icon">🧑‍🤝‍🧑</div>
+                            <div class="card-content">
+                                <span>DRUŽINA</span>
+                                <h3>Brat / sestra</h3>
+                                <p>Skupni spomini</p>
+                            </div>
+                        </button>
+
+                        <button class="person-card card-stari" data-group="stariStarsi">
+                            <div class="card-number">03</div>
+                            <div class="person-icon">👵</div>
+                            <div class="card-content">
+                                <span>DRUŽINA</span>
+                                <h3>Stari starši</h3>
+                                <p>Babica ali dedek</p>
+                            </div>
+                        </button>
+
+                        <button class="person-card card-partner" data-group="partner">
+                            <div class="card-number">04</div>
+                            <div class="person-icon">❤️</div>
+                            <div class="card-content">
+                                <span>BLIŽNJI</span>
+                                <h3>Partner</h3>
+                                <p>Vajina zgodba</p>
+                            </div>
+                        </button>
+
+                        <button class="person-card card-prijatelj" data-group="prijatelj">
+                            <div class="card-number">05</div>
+                            <div class="person-icon">👯</div>
+                            <div class="card-content">
+                                <span>BLIŽNJI</span>
+                                <h3>Prijatelj</h3>
+                                <p>Skupne dogodivščine</p>
+                            </div>
+                        </button>
+
+                        <button class="person-card card-drugo" data-group="drugo">
+                            <div class="card-number">06</div>
+                            <div class="person-icon">✨</div>
+                            <div class="card-content">
+                                <span>DRUGO</span>
+                                <h3>Druga oseba</h3>
+                                <p>Nekdo poseben</p>
+                            </div>
+                        </button>
+
+                    </div>
+            
+                    <div class="slider-note">
+                        Kartice lahko na tablici premikaš levo in desno s prstom.
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+
+
+
+        
+        <!za snemat>
+        <section id="recordScreen" class="screen">
+
+            <div class="top-bar">
+
+                <button id="backButton" class="back-button">
+                    ← Nazaj
+                </button>
+
+                <div class="logo small-logo">
+                    <div class="logo-icon"> <!neka slikica za logo!!!> </div>
+                    <span>Trenutki za vedno</span>
+                </div>
+
+                <div class="question-number">
+                    <span id="currentNumber">1</span> / 5
+                </div>
+
+            </div>
+
+
+            <!progress bar ki bo pokazu na kolk vprašanj so že odgovoril>
+            <div class="progress-wrapper">
+
+                <div class="progress-text">
+                    <span>Tvoj spominski video</span>
+                    <span id="progressText">20 %</span>
+                </div>
+
+                <div class="progress-bar">
+                    <div id="progressFill"></div>
+                </div>
+
+            </div>
+
+
+            <!vprasanje>
+            <div class="question-box">
+
+                <span class="question-label">
+                    VPRAŠANJE <span id="questionIndex">1</span>
+                </span>
+
+                <h2 id="question">
+                    Kdaj si bil/a prvič zares ponosen/ponosna name?
+                </h2>
+
+                <p>
+                    Vzemi si čas. Ni pravilnega ali napačnega odgovora.
+                </p>
+
+            </div>
+
+
+
+            <div class="record-layout">
+
+                <!za kamero>
+                <div class="camera-card">
+
+                    <video
+                        id="camera"
+                        autoplay
+                        muted
+                        playsinline>
+                    </video>
+
+                    <div id="cameraPlaceholder" class="camera-placeholder">
+
+                        <div class="camera-placeholder-icon">
+                            🎥
+                        </div>
+
+                        <h3>Pripravljamo kamero</h3>
+
+                        <p>
+                            Dovoli uporabo kamere in mikrofona.
+                        </p>
+
+                    </div>
+
+
+                    <div id="recordingBadge" class="recording-badge hidden">
+                        <span></span>
+                        SNEMANJE
+                    </div>
+
+
+                    <div class="timer-container">
+
+                        <span class="timer-label">
+                            Čas
+                        </span>
+
+                        <strong id="timer">
+                            01:30
+                        </strong>
+
+                    </div>
+
+                </div>
+                <!navodila za snemanje-sam dodatek>
+                <div class="controls-card">
+
+                    <div>
+
+                        <p class="step-label">SNEMANJE ODGOVORA</p>
+
+                        <h3 id="statusTitle">
+                            Si pripravljen/a?
+                        </h3>
+
+                        <p id="statusText">
+                            Ko si pripravljen/a, pritisni spodnji gumb.
+                            Posnetek je lahko dolg največ minuto in pol.
+                        </p>
+
+                    </div>
+
+
+                    <div class="record-tips">
+
+                        <div class="tip">
+                            <span>💡</span>
+
+                            <div>
+                                <strong>Majhen nasvet</strong>
+                                <p>
+                                    Poglej v kamero in govori počasi.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="tip">
+                            <span>🎙️</span>
+
+                            <div>
+                                <strong>Dober zvok</strong>
+                                <p>
+                                    Snemaj v mirnem prostoru.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <button id="recordButton" class="primary-button record-button">
+
+                        <span class="record-circle"></span>
+
+                        <span id="recordButtonText">
+                            Začni snemanje
+                        </span>
+
+                    </button>
+
+
+                    <button id="retryButton"
+                            class="secondary-button hidden">
+                        ↻ Ponovno posnemi
+                    </button>
+
+
+                    <button id="nextButton"
+                            class="primary-button next-button hidden">
+                        Naslednje vprašanje →
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+        <!zadnji koncni zaslon>
+        <section id="finishScreen" class="screen">
+
+            <div class="finish-card">
+
+                <div class="success-icon">
+                    ✓
+                </div>
+
+                <span class="badge">
+                    KONČANO
+                </span>
+
+                <h1>
+                    Tvoji spomini so<br>
+                    <span>varno posneti.</span>
+                </h1>
+
+                <p>
+                    Odgovoril/a si na vseh 5 vprašanj.
+                    Posnetke lahko zdaj obdelamo in ustvarimo
+                    tvoj osebni spominski video.
+                </p>
+
+
+                <div id="processingBox" class="processing-box">
+
+                    <div class="loader"></div>
+
+                    <div>
+                        <strong>Ustvarjamo tvoj video...</strong>
+
+                        <p>
+                            Umetna inteligenca ureja tvoje posnetke.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div id="downloadArea" class="download-area hidden">
+
+                    <div class="finished-video">
+
+                        <div class="video-ready-icon">
+                            🎬
+                        </div>
+
+                        <div>
+                            <strong>Tvoj spominski video je pripravljen!</strong>
+                            <p>Video lahko shraniš na svojo napravo.</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="qr-section">
+
+                        <div>
+
+                            <p class="step-label">
+                                SHRANI NA TELEFON
+                            </p>
+
+                            <h2>
+                                Skeniraj QR kodo
+                            </h2>
+
+                            <p>
+                                Skeniraj kodo s telefonom in prenesi
+                                svoj spominski video.
+                            </p>
+
+                            <button id="downloadButton"
+                                    class="primary-button">
+                                ↓ Prenesi video
+                            </button>
+
+                        </div>
+
+
+                        <div class="qr-box">
+
+                            <div id="qrcode"></div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>
