@@ -1,4 +1,5 @@
-//za vsako skupino svoja vprašanja
+// Za vsako skupino svoja vprašanja
+
 const questions = {
 
     stars: [
@@ -51,7 +52,7 @@ const questions = {
 };
 
 
-//kamera, zvok, tajmer, gumbi za snemat pa končat, progress, naslovi
+// HTML elementi
 
 const homeScreen = document.getElementById("homeScreen");
 const recordScreen = document.getElementById("recordScreen");
@@ -84,42 +85,48 @@ const statusText = document.getElementById("statusText");
 
 const backButton = document.getElementById("backButton");
 
+const processingBox = document.getElementById("processingBox");
+const downloadArea = document.getElementById("downloadArea");
+const downloadButton = document.getElementById("downloadButton");
 
 
-// spremenljivke
+// Spremenljivke
 
 let selectedGroup = null;
-
 let currentQuestion = 0;
-
 let stream = null;
-
 let mediaRecorder = null;
-
 let recordedChunks = [];
-
 let recordedVideos = [];
-
 let timerInterval = null;
-
 let remainingTime = 90;
-
 let isRecording = false;
+let isUploading = false;
+let isProcessing = false;
 let sessionId = crypto.randomUUID();
+let finalVideoURL = null;
+
+const originalProcessingHTML = processingBox.innerHTML;
 
 
-//ko izbere uporabnik skupino se izbrana skupina odpre
+// Izbira skupine oseb
 
 personCards.forEach(card => {
 
     card.addEventListener("click", async () => {
 
         selectedGroup = card.dataset.group;
-
         currentQuestion = 0;
 
         sessionId = crypto.randomUUID();
+
         recordedVideos = [];
+        finalVideoURL = null;
+
+        processingBox.innerHTML = originalProcessingHTML;
+
+        processingBox.classList.remove("hidden");
+        downloadArea.classList.add("hidden");
 
         changeScreen(recordScreen);
 
@@ -132,7 +139,7 @@ personCards.forEach(card => {
 });
 
 
-//ko se zaslon zameja
+// Menjava zaslona
 
 function changeScreen(screen) {
 
@@ -149,22 +156,48 @@ function changeScreen(screen) {
 }
 
 
-//dovoljenje za kamero
+// Zagon kamere in mikrofona
+
 async function startCamera() {
 
     try {
 
+        cameraPlaceholder.classList.remove("hidden");
+
         stream = await navigator.mediaDevices.getUserMedia({
 
-            video: true,
+            video: {
 
-            audio: true
+                width: { ideal: 1920 },
+
+                height: { ideal: 1080 },
+
+                frameRate: { ideal: 30 },
+
+                facingMode: "user"
+
+            },
+
+            audio: {
+
+                echoCancellation: true,
+
+                noiseSuppression: true,
+
+                autoGainControl: true
+
+            }
 
         });
 
         camera.srcObject = stream;
 
         cameraPlaceholder.classList.add("hidden");
+
+        console.log(
+            "Nastavitve kamere:",
+            stream.getVideoTracks()[0].getSettings()
+        );
 
     }
 
@@ -183,7 +216,7 @@ async function startCamera() {
 }
 
 
-//vprašanje
+// Prikaz vprašanja
 
 function showQuestion() {
 
@@ -196,20 +229,30 @@ function showQuestion() {
 
     questionIndex.textContent = number;
 
-
     const progress = number * 20;
 
     progressFill.style.width = progress + "%";
 
     progressText.textContent = progress + " %";
 
+    if (number === 5) {
+
+        nextButton.textContent = "Ustvari spominski video →";
+
+    }
+
+    else {
+
+        nextButton.textContent = "Naslednje vprašanje →";
+
+    }
 
     resetRecordingUI();
 
 }
 
 
-//začetek pa konec snemanja
+// Gumb za začetek in konec snemanja
 
 recordButton.addEventListener("click", () => {
 
@@ -228,7 +271,8 @@ recordButton.addEventListener("click", () => {
 });
 
 
-//da začneš snemat
+// Začetek snemanja
+
 function startRecording() {
 
     if (!stream) {
@@ -239,68 +283,93 @@ function startRecording() {
 
     }
 
-
     recordedChunks = [];
 
+    try {
 
-    mediaRecorder = new MediaRecorder(stream);
+        const options = {
 
+            videoBitsPerSecond: 8000000,
 
-    mediaRecorder.ondataavailable = event => {
+            audioBitsPerSecond: 192000
 
-        if (event.data.size > 0) {
+        };
 
-            recordedChunks.push(event.data);
+        if (MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")) {
+
+            options.mimeType = "video/webm;codecs=vp9,opus";
 
         }
 
-    };
+        else if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")) {
 
+            options.mimeType = "video/webm;codecs=vp8,opus";
 
-    mediaRecorder.onstop = recordingFinished;
+        }
 
+        else if (MediaRecorder.isTypeSupported("video/webm")) {
 
-    mediaRecorder.start();
+            options.mimeType = "video/webm";
 
+        }
 
-    isRecording = true;
+        mediaRecorder = new MediaRecorder(stream, options);
 
+        mediaRecorder.ondataavailable = event => {
 
-    recordingBadge.classList.remove("hidden");
+            if (event.data.size > 0) {
 
+                recordedChunks.push(event.data);
 
-    recordButtonText.textContent =
-        "Ustavi snemanje";
+            }
 
+        };
 
-    statusTitle.textContent =
-        "Snemanje poteka";
+        mediaRecorder.onstop = recordingFinished;
 
+        mediaRecorder.start();
 
-    statusText.textContent =
-        "Govori sproščeno. Snemanje lahko kadarkoli ustaviš.";
+        isRecording = true;
 
+        recordingBadge.classList.remove("hidden");
 
-    startTimer();
+        recordButtonText.textContent = "Ustavi snemanje";
+
+        statusTitle.textContent = "Snemanje poteka";
+
+        statusText.textContent =
+            "Govori sproščeno. Snemanje lahko kadarkoli ustaviš.";
+
+        startTimer();
+
+    }
+
+    catch (error) {
+
+        console.error("Napaka pri snemanju:", error);
+
+        alert("Snemanja ni bilo mogoče začeti.");
+
+    }
 
 }
 
 
-//tajmer
+// Časovnik
 
 function startTimer() {
+
+    clearInterval(timerInterval);
 
     remainingTime = 90;
 
     updateTimer();
-
 
     timerInterval = setInterval(() => {
 
         remainingTime--;
 
         updateTimer();
-
 
         if (remainingTime <= 0) {
 
@@ -313,14 +382,13 @@ function startTimer() {
 }
 
 
+// Posodabljanje časovnika
+
 function updateTimer() {
 
-    const minutes =
-        Math.floor(remainingTime / 60);
+    const minutes = Math.floor(remainingTime / 60);
 
-    const seconds =
-        remainingTime % 60;
-
+    const seconds = remainingTime % 60;
 
     timerElement.textContent =
         String(minutes).padStart(2, "0")
@@ -332,7 +400,7 @@ function updateTimer() {
 }
 
 
-//za končanje snemanja
+// Konec snemanja
 
 function stopRecording() {
 
@@ -342,22 +410,20 @@ function stopRecording() {
 
     }
 
-
     mediaRecorder.stop();
-
 
     clearInterval(timerInterval);
 
-
     isRecording = false;
 
+    recordButton.disabled = true;
 
     recordingBadge.classList.add("hidden");
 
 }
 
 
-//že končano snemanje 
+// Snemanje odgovora je končano
 
 function recordingFinished() {
 
@@ -366,23 +432,19 @@ function recordingFinished() {
         recordedChunks,
 
         {
-            type: "video/webm"
+
+            type: mediaRecorder.mimeType || "video/webm"
+
         }
 
     );
 
+    recordedVideos[currentQuestion] = videoBlob;
 
-    recordedVideos[currentQuestion] =
-        videoBlob;
-
-
-    statusTitle.textContent =
-        "Odgovor je posnet";
-
+    statusTitle.textContent = "Odgovor je posnet";
 
     statusText.textContent =
         "Če si z odgovorom zadovoljen/a, lahko nadaljuješ.";
-
 
     recordButton.classList.add("hidden");
 
@@ -390,52 +452,106 @@ function recordingFinished() {
 
     nextButton.classList.remove("hidden");
 
+    recordButton.disabled = false;
 
-    timerElement.textContent =
-        "01:30";
+    timerElement.textContent = "01:30";
 
-
-    // video se bo na tem delu poslav flask python serverju
 }
 
 
-//ponovno snemanje
+// Ponovno snemanje
 
 retryButton.addEventListener("click", () => {
 
-    recordedVideos[currentQuestion] =
-        null;
+    if (isUploading) {
+
+        return;
+
+    }
+
+    recordedVideos[currentQuestion] = null;
 
     resetRecordingUI();
 
 });
 
 
-//next question
+// Naslednje vprašanje
 
 nextButton.addEventListener("click", async () => {
 
+    if (isUploading || isProcessing) {
+
+        return;
+
+    }
+
     const videoBlob = recordedVideos[currentQuestion];
 
-    const uspesno = await uploadVideo(videoBlob);
+    if (!videoBlob || videoBlob.size === 0) {
 
-    if (!uspesno) {
+        alert("Najprej posnemi odgovor.");
+
         return;
+
     }
 
-    currentQuestion++;
+    isUploading = true;
 
-    if (currentQuestion < 5) {
-        showQuestion();
+    nextButton.disabled = true;
+    retryButton.disabled = true;
+    backButton.disabled = true;
+
+    statusTitle.textContent = "Shranjujemo odgovor...";
+
+    statusText.textContent =
+        "Videoposnetek se shranjuje na strežnik.";
+
+    try {
+
+        const uspesno = await uploadVideo(videoBlob);
+
+        if (!uspesno) {
+
+            statusTitle.textContent = "Odgovor ni shranjen";
+
+            statusText.textContent =
+                "Poskusi ponovno shraniti posnetek.";
+
+            return;
+
+        }
+
+        currentQuestion++;
+
+        if (currentQuestion < 5) {
+
+            showQuestion();
+
+        }
+
+        else {
+
+            await finishRecording();
+
+        }
+
     }
-    else {
-        finishRecording();
+
+    finally {
+
+        isUploading = false;
+
+        nextButton.disabled = false;
+        retryButton.disabled = false;
+        backButton.disabled = false;
+
     }
 
 });
 
 
-//reset snemanja
+// Ponastavitev snemanja
 
 function resetRecordingUI() {
 
@@ -443,16 +559,11 @@ function resetRecordingUI() {
 
     remainingTime = 90;
 
-
     clearInterval(timerInterval);
 
-
-    timerElement.textContent =
-        "01:30";
-
+    timerElement.textContent = "01:30";
 
     recordingBadge.classList.add("hidden");
-
 
     recordButton.classList.remove("hidden");
 
@@ -460,14 +571,11 @@ function resetRecordingUI() {
 
     nextButton.classList.add("hidden");
 
+    recordButton.disabled = false;
 
-    recordButtonText.textContent =
-        "Začni snemanje";
+    recordButtonText.textContent = "Začni snemanje";
 
-
-    statusTitle.textContent =
-        "Si pripravljen/a?";
-
+    statusTitle.textContent = "Si pripravljen/a?";
 
     statusText.textContent =
         "Ko si pripravljen/a, pritisni spodnji gumb. Posnetek je lahko dolg največ minuto in pol.";
@@ -475,26 +583,168 @@ function resetRecordingUI() {
 }
 
 
-//zakluček vseh vprašanj
+// Zaključek vseh petih vprašanj
 
-function finishRecording() {
+async function finishRecording() {
 
     stopCamera();
 
-
     changeScreen(finishScreen);
-//tu bo python flask kontaktiral AI + FFmpeg.
-    setTimeout(() => {
 
-        videoFinished();
-
-    }, 3000);
+    await zacniMontazo();
 
 }
 
 
-//ustavi kamero
+// Zagon AI montaže na Python strežniku
+
+async function zacniMontazo() {
+
+    if (isProcessing) {
+
+        return;
+
+    }
+
+    isProcessing = true;
+
+    finalVideoURL = null;
+
+    processingBox.classList.remove("hidden");
+
+    downloadArea.classList.add("hidden");
+
+    processingBox.innerHTML = `
+        <div class="loader"></div>
+
+        <div>
+
+            <strong>Ustvarjamo tvoj video...</strong>
+
+            <p>
+                Umetna inteligenca odstranjuje nepotrebne
+                tišine, združuje posnetke in ustvarja podnapise.
+            </p>
+
+            <p>
+                Obdelava lahko traja nekaj časa.
+                Ne zapiraj spletne strani.
+            </p>
+
+        </div>
+    `;
+
+    try {
+
+        const response = await fetch("/montaza", {
+
+            method: "POST",
+
+            headers: {
+
+                "Content-Type": "application/json"
+
+            },
+
+            body: JSON.stringify({
+
+                session_id: sessionId
+
+            })
+
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+
+            throw new Error(
+                result.error || "Montaža videa ni uspela."
+            );
+
+        }
+
+        if (!result.download_url) {
+
+            throw new Error(
+                "Strežnik ni vrnil povezave do videoposnetka."
+            );
+
+        }
+
+        console.log("AI montaža končana:", result);
+
+        finalVideoURL = new URL(
+
+            result.download_url,
+
+            window.location.origin
+
+        ).href;
+
+        videoFinished(finalVideoURL);
+
+    }
+
+    catch (error) {
+
+        console.error("Napaka pri AI montaži:", error);
+
+        processingBox.innerHTML = `
+            <div>
+
+                <strong>Pri montaži je prišlo do napake.</strong>
+
+                <p>
+                    Tvoji originalni posnetki so še vedno shranjeni.
+                </p>
+
+                <p id="montazaError"></p>
+
+                <button
+                    id="retryProcessingButton"
+                    class="primary-button">
+
+                    Poskusi ponovno
+
+                </button>
+
+            </div>
+        `;
+
+        document.getElementById("montazaError")
+            .textContent = error.message;
+
+        document
+            .getElementById("retryProcessingButton")
+            .addEventListener("click", zacniMontazo);
+
+    }
+
+    finally {
+
+        isProcessing = false;
+
+    }
+
+}
+
+
+// Ustavitev kamere
+
 function stopCamera() {
+
+    clearInterval(timerInterval);
+
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+
+        mediaRecorder.onstop = null;
+
+        mediaRecorder.stop();
+
+    }
+
+    isRecording = false;
 
     if (stream) {
 
@@ -504,43 +754,55 @@ function stopCamera() {
 
         });
 
+        stream = null;
+
+    }
+
+    camera.srcObject = null;
+
+}
+
+
+// Končni video je pripravljen
+
+function videoFinished(videoURL) {
+
+    processingBox.classList.add("hidden");
+
+    downloadArea.classList.remove("hidden");
+
+    finalVideoURL = videoURL;
+
+    try {
+
+        createQRCode(videoURL);
+
+    }
+
+    catch (error) {
+
+        console.error("Napaka pri ustvarjanju QR kode:", error);
+
     }
 
 }
 
-//pripravljen video
-function videoFinished() {
 
-    document
-        .getElementById("processingBox")
-        .classList.add("hidden");
+// Ustvarjanje QR kode
 
-
-    document
-        .getElementById("downloadArea")
-        .classList.remove("hidden");
-
-
-//tu se bo prikazal da lahk preneseš video
-
-    const videoURL =
-        "https....";
-
-
-    createQRCode(videoURL);
-
-}
-
-
-//qr koda
 function createQRCode(url) {
 
-    const qrContainer =
-        document.getElementById("qrcode");
-
+    const qrContainer = document.getElementById("qrcode");
 
     qrContainer.innerHTML = "";
 
+    if (typeof QRCode === "undefined") {
+
+        qrContainer.textContent = "QR koda ni na voljo.";
+
+        return;
+
+    }
 
     new QRCode(qrContainer, {
 
@@ -555,31 +817,60 @@ function createQRCode(url) {
 }
 
 
-//prrenos
-document
-    .getElementById("downloadButton")
-    .addEventListener("click", () => {
+// Prenos končnega videoposnetka
 
-        alert(
-            "Kasneje bo ta gumb prenesel končni MP4 video."
-        );
+downloadButton.addEventListener("click", () => {
 
-    });
+    if (!finalVideoURL) {
+
+        alert("Videoposnetek še ni pripravljen.");
+
+        return;
+
+    }
+
+    const link = document.createElement("a");
+
+    link.href = finalVideoURL;
+
+    link.download = "trenutki_za_vedno.mp4";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+});
 
 
-//nazaj gumbek
+// Gumb nazaj
+
 backButton.addEventListener("click", () => {
 
-    const confirmBack = confirm(
-        "Če greš nazaj, bodo trenutni posnetki izbrisani. Ali želiš nadaljevati?"
-    );
+    if (isUploading || isProcessing) {
 
+        return;
+
+    }
+
+    const confirmBack = confirm(
+
+        "Če greš nazaj, boš prekinil/a trenutno snemanje. Ali želiš nadaljevati?"
+
+    );
 
     if (confirmBack) {
 
         stopCamera();
 
         recordedVideos = [];
+
+        selectedGroup = null;
+
+        currentQuestion = 0;
+
+        finalVideoURL = null;
 
         changeScreen(homeScreen);
 
@@ -588,53 +879,70 @@ backButton.addEventListener("click", () => {
 });
 
 
-//to bo za flask funkcijo
+// Nalaganje posameznih videoposnetkov na Flask strežnik
+
 async function uploadVideo(videoBlob) {
 
-    const formData =
-        new FormData();
+    const formData = new FormData();
 
+    const extension = videoBlob.type.includes("mp4")
+        ? "mp4"
+        : "webm";
 
     formData.append(
-        "video",
-        videoBlob,
-        `odgovor_${currentQuestion + 1}.webm`
-    );
-    formData.append("skupina", selectedGroup);
-    formData.append("vprasanje", currentQuestion + 1);
-    formData.append("session_id", sessionId);
 
+        "video",
+
+        videoBlob,
+
+        `odgovor_${currentQuestion + 1}.${extension}`
+
+    );
+
+    formData.append("skupina", selectedGroup);
+
+    formData.append("vprasanje", currentQuestion + 1);
+
+    formData.append("session_id", sessionId);
 
     try {
 
-        const response = await fetch(
-            "/upload",
-            {
+        const response = await fetch("/upload", {
 
-                method: "POST",
+            method: "POST",
 
-                body: formData
+            body: formData
 
-            }
-        );
-
+        });
 
         const result = await response.json();
 
-    if (!response.ok) {
-    throw new Error(result.error || "Shranjevanje videa ni uspelo.");
-    }
+        if (!response.ok || !result.success) {
 
-    console.log("Video uspešno shranjen:", result);
+            throw new Error(
 
-    return true;
+                result.error || "Shranjevanje videa ni uspelo."
+
+            );
+
+        }
+
+        console.log("Video uspešno shranjen:", result);
+
+        return true;
+
     }
 
     catch (error) {
-    console.error("Napaka pri nalaganju videa:", error);
 
-    alert("Videoposnetka ni bilo mogoče shraniti. Poskusi znova.");
+        console.error("Napaka pri nalaganju videa:", error);
 
-    return false;
-} 
-}  
+        alert(
+            "Videoposnetka ni bilo mogoče shraniti. Poskusi znova."
+        );
+
+        return false;
+
+    }
+
+}
