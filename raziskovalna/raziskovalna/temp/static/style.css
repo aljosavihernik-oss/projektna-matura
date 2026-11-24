@@ -862,3 +862,30 @@ button {
         grid-template-columns: 1fr;
     }
 }
+
+
+/*kartice z slikami*/
+.person-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.person-image {
+    position: absolute;
+    top: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 85%;
+    height: 65%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.card-content {
+    position: relative;
+    z-index: 2;
+}
+
+.card-number {
+    z-index: 3;
+}

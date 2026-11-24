@@ -76,64 +76,88 @@
                     <div class="people-grid" id="peopleSlider">
 
                         <button class="person-card card-stars" data-group="stars">
-                            <div class="card-number">01</div>
-                            <div class="person-icon">👨‍👩‍👧</div>
-                            <div class="card-content">
-                                <span>DRUŽINA</span>
-                                <h3>Starš</h3>
-                                <p>Mama ali oče</p>
-                            </div>
-                        </button>
+                        <div class="card-number">01</div>
+
+                        <img src="{{ url_for('static', filename='družina.png') }}"
+                            class="person-image"
+                            alt="Družina">
+
+                        <div class="card-content">
+                            <span>DRUŽINA</span>
+                            <h3>Starš</h3>
+                            <p>Mama ali oče</p>
+                        </div>
+                    </button>
 
                         <button class="person-card card-sorojenec" data-group="sorojenec">
-                            <div class="card-number">02</div>
-                            <div class="person-icon">🧑‍🤝‍🧑</div>
-                            <div class="card-content">
-                                <span>DRUŽINA</span>
-                                <h3>Brat / sestra</h3>
-                                <p>Skupni spomini</p>
-                            </div>
-                        </button>
+                        <div class="card-number">02</div>
+
+                        <img src="{{ url_for('static', filename='brat_sestra.png') }}"
+                            class="person-image"
+                            alt="Brat in sestra">
+
+                        <div class="card-content">
+                            <span>DRUŽINA</span>
+                            <h3>Brat / sestra</h3>
+                            <p>Skupni spomini</p>
+                        </div>
+                    </button>
 
                         <button class="person-card card-stari" data-group="stariStarsi">
-                            <div class="card-number">03</div>
-                            <div class="person-icon">👵</div>
-                            <div class="card-content">
-                                <span>DRUŽINA</span>
-                                <h3>Stari starši</h3>
-                                <p>Babica ali dedek</p>
-                            </div>
-                        </button>
+                        <div class="card-number">03</div>
 
-                        <button class="person-card card-partner" data-group="partner">
-                            <div class="card-number">04</div>
-                            <div class="person-icon">❤️</div>
-                            <div class="card-content">
-                                <span>BLIŽNJI</span>
-                                <h3>Partner</h3>
-                                <p>Vajina zgodba</p>
-                            </div>
-                        </button>
+                        <img src="{{ url_for('static', filename='stari_starši.png') }}"
+                            class="person-image"
+                            alt="Stari starši">
 
-                        <button class="person-card card-prijatelj" data-group="prijatelj">
-                            <div class="card-number">05</div>
-                            <div class="person-icon">👯</div>
-                            <div class="card-content">
-                                <span>BLIŽNJI</span>
-                                <h3>Prijatelj</h3>
-                                <p>Skupne dogodivščine</p>
-                            </div>
-                        </button>
+                        <div class="card-content">
+                            <span>DRUŽINA</span>
+                            <h3>Stari starši</h3>
+                            <p>Babica ali dedek</p>
+                        </div>
+                    </button>
 
-                        <button class="person-card card-drugo" data-group="drugo">
-                            <div class="card-number">06</div>
-                            <div class="person-icon">✨</div>
-                            <div class="card-content">
-                                <span>DRUGO</span>
-                                <h3>Druga oseba</h3>
-                                <p>Nekdo poseben</p>
-                            </div>
-                        </button>
+                    <button class="person-card card-partner" data-group="partner">
+                        <div class="card-number">04</div>
+
+                        <img src="{{ url_for('static', filename='partner.png') }}"
+                            class="person-image"
+                            alt="Partner">
+
+                        <div class="card-content">
+                            <span>BLIŽNJI</span>
+                            <h3>Partner</h3>
+                            <p>Vajina zgodba</p>
+                        </div>
+                    </button>
+
+                    <button class="person-card card-prijatelj" data-group="prijatelj">
+                        <div class="card-number">05</div>
+
+                        <img src="{{ url_for('static', filename='prijatelj.png') }}"
+                            class="person-image"
+                            alt="Prijatelji">
+
+                        <div class="card-content">
+                            <span>BLIŽNJI</span>
+                            <h3>Prijatelj</h3>
+                            <p>Skupne dogodivščine</p>
+                        </div>
+                    </button>
+
+                    <button class="person-card card-drugo" data-group="drugo">
+                        <div class="card-number">06</div>
+
+                        <img src="{{ url_for('static', filename='druga_oseba.png') }}"
+                            class="person-image"
+                            alt="Druga oseba">
+
+                        <div class="card-content">
+                            <span>DRUGO</span>
+                            <h3>Druga oseba</h3>
+                            <p>Nekdo poseben</p>
+                        </div>
+                    </button>
 
                     </div>
             
