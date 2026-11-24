@@ -8,15 +8,16 @@ def dodaj_podnapise(pot_videa, pot_podnapisov, izhodna_pot):
     pot_podnapisov = Path(pot_podnapisov).resolve()
     izhodna_pot = Path(izhodna_pot).resolve()
 
+    # Oblikovanje podnapisov - belo besedilo s senco
     stil = (
         "FontName=Arial,"
         "FontSize=22,"
         "PrimaryColour=&H00FFFFFF,"
-        "OutlineColour=&H002C1D13,"
-        "BackColour=&H802C1D13,"
-        "BorderStyle=3,"
-        "Outline=3,"
-        "Shadow=0,"
+        "OutlineColour=&H40000000,"
+        "BackColour=&H80000000,"
+        "BorderStyle=1,"
+        "Outline=1.5,"
+        "Shadow=0.5"
         "Alignment=2,"
         "MarginV=25"
     )
